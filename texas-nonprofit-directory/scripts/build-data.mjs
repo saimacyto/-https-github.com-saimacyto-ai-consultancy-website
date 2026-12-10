@@ -124,6 +124,19 @@ for (const r of records) {
   (shards[ein.slice(0, 2)] ??= {})[ein] = org;
 }
 
+// Organizations the IRS has approved but not yet added to the EO BMF, listed from their
+// determination letters (data/manual-orgs.json). The IRS record replaces one once it appears.
+const manual = JSON.parse(await readFile(join(OUT, "manual-orgs.json"), "utf8").catch(() => "{}"));
+for (const org of Object.values(manual)) {
+  const ein = org.ein.padStart(9, "0");
+  if (shards[ein.slice(0, 2)]?.[ein]) continue;
+  index.push([
+    ein, org.name, org.city, org.zip.slice(0, 5), org.ntee, org.subsection,
+    org.revenue, Number(org.ruling.slice(0, 4)) || 0, org.deductibility, org.sortName, org.assets,
+  ]);
+  (shards[ein.slice(0, 2)] ??= {})[ein] = { ...org, ein };
+}
+
 index.sort((a, b) => a[1].localeCompare(b[1]));
 
 await rm(join(OUT, "orgs"), { recursive: true, force: true });
