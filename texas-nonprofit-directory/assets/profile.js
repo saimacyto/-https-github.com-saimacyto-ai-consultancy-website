@@ -140,7 +140,10 @@ function mainSections(o, v) {
     ${fact("Asset range", decode(AMOUNT_CODE, o.assetCode))}
     ${fact("Income range", decode(AMOUNT_CODE, o.incomeCode))}
     ${fact("Cause code (NTEE)", o.ntee ? `${o.ntee} — ${nteeLabel(o.ntee)}` : "")}
-  </dl></section>`);
+  </dl>
+    ${o.source ? `<p style="color:var(--muted);font-size:.85rem;margin:16px 0 0">Listed from the organization's ${escapeHTML(o.source)}; the IRS has not yet added it to its master file of exempt organizations.
+      ${safeURL(o.sourceUrl) ? `<a href="${escapeHTML(o.sourceUrl)}" target="_blank" rel="noopener">View the IRS letter ↗</a>` : ""}</p>` : ""}
+  </section>`);
   return out.join("");
 }
 
