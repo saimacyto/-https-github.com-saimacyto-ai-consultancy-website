@@ -20,9 +20,11 @@ export function myProfile() {
 }
 
 // Only same-site pages may be used as the after-login destination.
-export const safeNext = (next) => (/^[a-z0-9-]+\.html(\?[^#]*)?$/i.test(next ?? "") ? next : "./");
-const herePage = () => (location.pathname.split("/").pop() || "index.html") + location.search;
-export const loginURL = (next = herePage()) => `login.html?next=${encodeURIComponent(safeNext(next))}`;
+// Accepts "claim.html?ein=…" or a site path like "/nonprofit/123456789-name"; never another host.
+export const safeNext = (next) =>
+  (/^(\/(?!\/))?[a-z0-9\/-]*(\.html)?(\?[^#]*)?$/i.test(next ?? "") && next ? next : "/");
+const herePage = () => location.pathname + location.search;
+export const loginURL = (next = herePage()) => `/login.html?next=${encodeURIComponent(safeNext(next))}`;
 export const goToLogin = (next) => { location.href = loginURL(next); };
 
 export async function signOut() {

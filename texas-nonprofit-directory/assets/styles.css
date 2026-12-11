@@ -569,3 +569,30 @@ textarea.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; fon
 .admin-claim dt { color: var(--muted); }
 .admin-claim dd { margin: 0; overflow-wrap: anywhere; }
 .admin-claim .actions { display: flex; gap: 10px; }
+
+/* SEO hub pages rendered by worker/index.js (cities, causes, guides) */
+.hub-hero { padding: 40px 0 44px; }
+.hub-hero .crumbs, .hub-hero .crumbs a { color: #111; }
+.hub-hero p { margin-bottom: 0; }
+.hub { display: grid; gap: 24px; padding-top: 32px; padding-bottom: 56px; }
+.hub h3 { font-family: var(--serif); font-weight: 600; margin: 20px 0 8px; }
+.hub .muted, .muted { color: var(--muted); }
+.tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.tile { display: block; background: var(--surface); border: 1px solid var(--line); padding: 14px 16px; text-decoration: none; color: var(--ink); }
+.tile:hover { background: var(--surface-2); }
+.tile b { display: block; line-height: 1.3; }
+.tile span { color: var(--muted); font-size: .86rem; }
+.org-list { list-style: none; margin: 0; padding: 0; }
+.org-list a { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.org-list li:last-child a { border-bottom: 0; }
+.org-list a:hover b { text-decoration: underline; }
+.org-list b { display: block; line-height: 1.3; }
+.org-list span span { color: var(--muted); font-size: .86rem; }
+.org-list.compact a { padding: 7px 0; }
+.city-list { list-style: none; margin: 0; padding: 0; columns: 4 200px; column-gap: 24px; }
+.city-list li { break-inside: avoid; padding: 2px 0; }
+.pager { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-top: 18px; }
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+.data-table th, .data-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.data-table th { font-weight: 600; background: var(--surface-2); }

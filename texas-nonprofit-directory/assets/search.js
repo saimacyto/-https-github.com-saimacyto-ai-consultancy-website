@@ -2,6 +2,7 @@ import { NTEE_MAJOR, SUBSECTION_SHORT, nteeLabel, formatEIN, compactMoney, escap
 import { F, loadIndex, showSampleNotice } from "./data.js";
 import { STARS, starBadge, loadVerified } from "./tiers.js";
 import { saveButton, toggleOrg, saveSearch, savedReady } from "./saved.js";
+import { orgPath } from "./seo.js";
 
 const PAGE_SIZE = 20;
 const COMMON_TYPES = new Set(["03", "04", "05", "06", "07", "08", "19"]);
@@ -157,7 +158,7 @@ function card(r) {
   return `<article class="card">
     ${avatar(r[F.NAME], r[F.NTEE])}
     <div class="who">
-      <h3><a href="org.html?ein=${r[F.EIN]}">${escapeHTML(r[F.NAME])}</a>${v ? starBadge(v.level) : ""}</h3>
+      <h3><a href="${orgPath(r[F.EIN], r[F.NAME])}">${escapeHTML(r[F.NAME])}</a>${v ? starBadge(v.level) : ""}</h3>
       ${aka ? `<div class="aka">aka ${escapeHTML(aka)}</div>` : ""}
       <div class="meta">${escapeHTML(r[F.CITY])}, TX</div>
     </div>
@@ -173,7 +174,7 @@ function table(slice) {
     <thead><tr><th>Organization</th><th>City</th><th>EIN</th><th>Type</th><th>Cause</th><th class="num">Revenue</th><th class="num">Assets</th><th>Star</th></tr></thead>
     <tbody>${slice.map((r) => {
       const v = verified[r[F.EIN]];
-      return `<tr><td><a href="org.html?ein=${r[F.EIN]}">${escapeHTML(r[F.NAME])}</a></td><td>${escapeHTML(r[F.CITY])}</td><td>${formatEIN(r[F.EIN])}</td>
+      return `<tr><td><a href="${orgPath(r[F.EIN], r[F.NAME])}">${escapeHTML(r[F.NAME])}</a></td><td>${escapeHTML(r[F.CITY])}</td><td>${formatEIN(r[F.EIN])}</td>
         <td>${escapeHTML(SUBSECTION_SHORT(r[F.SUB]))}</td><td>${escapeHTML(nteeLabel(r[F.NTEE]))}</td>
         <td class="num">${compactMoney(r[F.REV])}</td><td class="num">${compactMoney(r[F.ASSETS])}</td><td>${v ? starBadge(v.level) : ""}</td></tr>`;
     }).join("")}</tbody></table></div>`;

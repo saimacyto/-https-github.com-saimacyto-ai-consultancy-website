@@ -6,8 +6,16 @@
   // Must match the Worker's name in the Cloudflare dashboard.
   "name": "txnonprofit",
   "compatibility_date": "2026-10-01",
+  // Renders SEO pages (profiles, city and cause hubs) from the JSON data.
+  "main": "./texas-nonprofit-directory/worker/index.js",
   "assets": {
     // The website folder; its .assetsignore keeps scripts and docs from being uploaded.
-    "directory": "./texas-nonprofit-directory"
+    "directory": "./texas-nonprofit-directory",
+    "binding": "ASSETS",
+    // Only these paths run the SEO Worker (worker/index.js); everything else is a free static file.
+    "run_worker_first": [
+      "/nonprofit/*", "/texas", "/texas/*", "/cause", "/cause/*", "/org.html", "/org",
+      "/guides/texas-nonprofit-statistics", "/guides/largest-nonprofits-in-texas"
+    ]
   }
 }

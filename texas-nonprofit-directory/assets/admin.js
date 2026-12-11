@@ -2,6 +2,7 @@
 // the database enforces that, this page just shows the controls.
 import { supabase, myProfile, loginURL } from "./auth.js";
 import { escapeHTML, formatEIN } from "./codes.js";
+import { orgPath } from "./seo.js";
 
 const root = document.getElementById("admin");
 const LABELS = { name: "Name", title: "Title", email: "Email", phone: "Phone", website: "Website", mission: "Mission", plan: "Plan", price: "Price ($/yr)", emailMatchesWebsite: "Email matches site", type: "Request type" };
@@ -14,7 +15,7 @@ async function render() {
   const list = error ? `<div class="callout warn">${escapeHTML(error.message)}</div>`
     : !data.length ? `<div class="empty"><b>No ${filter} claims.</b></div>`
     : data.map((c) => `<article class="admin-claim">
-        <div><a class="name" href="org.html?ein=${escapeHTML(c.ein)}" target="_blank"><b>${escapeHTML(c.org_name ?? "")}</b></a> · EIN ${formatEIN(c.ein)}
+        <div><a class="name" href="${orgPath(c.ein, c.org_name ?? "")}" target="_blank"><b>${escapeHTML(c.org_name ?? "")}</b></a> · EIN ${formatEIN(c.ein)}
           <span style="color:var(--muted)"> · ${new Date(c.created_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" })}</span></div>
         <dl>${Object.entries(LABELS).filter(([k]) => c.details?.[k] !== undefined && c.details[k] !== "")
           .map(([k, l]) => `<dt>${l}</dt><dd>${escapeHTML(String(c.details[k]))}</dd>`).join("")}</dl>

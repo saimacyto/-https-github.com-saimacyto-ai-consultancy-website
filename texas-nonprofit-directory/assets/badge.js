@@ -2,6 +2,7 @@ import { formatEIN, escapeHTML, avatar } from "./codes.js";
 import { loadOrg, showSampleNotice } from "./data.js";
 import { STARS, loadVerified } from "./tiers.js";
 import { CONFIG } from "./config.js";
+import { orgPath } from "./seo.js";
 
 const root = document.getElementById("badge");
 const ein = (new URLSearchParams(location.search).get("ein") ?? "").replace(/\D/g, "").padStart(9, "0");
@@ -15,7 +16,7 @@ function toast(msg) {
 }
 
 function render(org, v) {
-  const profileURL = `${base}org.html?ein=${org.ein}`;
+  const profileURL = new URL(orgPath(org.ein, org.name), base).href;
   const imgURL = `${base}data/badges/${org.ein}.svg`;
   const alt = `${STARS[v.level].label} — Transparency — ${CONFIG.programName} on TX Nonprofits`;
   const snippet = `<a href="${profileURL}" target="_blank" rel="noopener"><img src="${imgURL}" width="200" height="104" alt="${alt}"></a>`;
@@ -25,13 +26,13 @@ function render(org, v) {
     <p style="color:var(--muted);margin:0 0 24px">Show donors your ${escapeHTML(STARS[v.level].label)} on your website, donation page and email signature. The badge links to your profile so anyone can check it.</p>
     <div class="org-summary">${avatar(org.name, org.ntee)}<div><b>${escapeHTML(org.name)}</b><span>${escapeHTML(org.city)}, TX · EIN ${formatEIN(org.ein)}</span></div></div>
     <section class="panel badge-preview">
-      <div class="badge-stage"><img src="data/badges/${org.ein}.svg" width="200" height="104" alt="${escapeHTML(alt)}"></div>
+      <div class="badge-stage"><img src="/data/badges/${org.ein}.svg" width="200" height="104" alt="${escapeHTML(alt)}"></div>
       <div>
         <h2 style="font-size:1.15rem;margin:0 0 6px">Copy this code into your website</h2>
         <p style="color:var(--muted);font-size:.92rem;margin:0 0 12px">Paste it wherever your site accepts HTML (WordPress, Squarespace and Wix all have an "embed" or "code" block).</p>
         <textarea class="field-input code" id="snippet" readonly rows="4">${escapeHTML(snippet)}</textarea>
         <div class="form-actions" style="margin-top:12px">
-          <a href="data/badges/${org.ein}.svg" download="${org.ein}-star-badge.svg">Download the image</a>
+          <a href="/data/badges/${org.ein}.svg" download="${org.ein}-star-badge.svg">Download the image</a>
           <button class="btn btn-small" id="copy">Copy code</button>
         </div>
       </div>

@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "TX Nonprofits static site, data build and SEO Worker. No dependencies."
+}

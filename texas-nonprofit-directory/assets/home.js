@@ -1,7 +1,8 @@
 import { NTEE_MAJOR, escapeHTML, avatar, causeHue, nteeLabel } from "./codes.js";
-import { F, loadIndex, showSampleNotice } from "./data.js";
+import { loadHubs, showSampleNotice } from "./data.js";
+import { orgPath, causePath } from "./seo.js";
 import { STARS, STAR_ORDER, starIcon, loadVerified } from "./tiers.js";
-import { badgeSVG } from "../scripts/badge-svg.mjs";
+import { badgeSVG } from "./badge-svg.js";
 import { savedOrgs, savedSearches, savedReady, signedIn } from "./saved.js";
 import { myProfile, loginURL } from "./auth.js";
 
@@ -28,7 +29,7 @@ $("#collections").innerHTML = !signedIn() ? signInPrompt("collections") : `
   <h3 style="font-size:1.25rem;font-weight:600;margin:10px 0 4px">My favorites</h3>
   <p style="margin:0 0 6px">A place to save and follow organizations that interest me. <span class="chip">${orgs.length} organization${orgs.length === 1 ? "" : "s"}</span></p>
   ${orgs.length ? `<div class="mini-list">${orgs.slice(0, 4).map((o) =>
-    `<a href="org.html?ein=${escapeHTML(o.ein)}">${avatar(o.name, o.ntee, "sm")}<span><b>${escapeHTML(o.name)}</b><span>${escapeHTML(o.city)}, TX · ${escapeHTML(nteeLabel(o.ntee))}</span></span></a>`).join("")}</div>`
+    `<a href="${orgPath(o.ein, o.name)}">${avatar(o.name, o.ntee, "sm")}<span><b>${escapeHTML(o.name)}</b><span>${escapeHTML(o.city)}, TX · ${escapeHTML(nteeLabel(o.ntee))}</span></span></a>`).join("")}</div>`
     : `<p style="margin:10px 0 0">Tap the bookmark on any organization in <a href="search.html">Search</a> to add it here.</p>`}
   <div style="text-align:center;border-top:1px solid var(--line);margin-top:16px;padding-top:16px"><a href="saved.html">View all</a></div>`;
 
@@ -42,27 +43,18 @@ $("#saved-searches").innerHTML = !signedIn() ? signInPrompt("saved searches") : 
 
 showSampleNotice();
 try {
-  const [rows, verified] = await Promise.all([loadIndex(), loadVerified()]);
-  const causeCounts = {};
-  const cityCounts = {};
-  let charities = 0;
-  let starred = 0;
-  for (const r of rows) {
-    const c = r[F.NTEE][0] || "Z";
-    causeCounts[c] = (causeCounts[c] ?? 0) + 1;
-    cityCounts[r[F.CITY]] = (cityCounts[r[F.CITY]] ?? 0) + 1;
-    if (r[F.SUB] === "03") charities++;
-    if (STARS[verified[r[F.EIN]]?.level]) starred++;
-  }
-  const stats = [rows.length, charities, Object.keys(cityCounts).length, starred];
+  // hubs.json is a small summary written by the data build, so the home page never downloads the full index.
+  const [hubs, verified] = await Promise.all([loadHubs(), loadVerified()]);
+  if (!hubs) throw new Error("Could not load directory totals.");
+  const starred = Object.values(verified).filter((v) => STARS[v?.level]).length;
+  const stats = [hubs.total, hubs.charities, hubs.cityCount, starred];
   document.querySelectorAll("#hero-stats b").forEach((b, i) => (b.textContent = stats[i].toLocaleString()));
-  $("#browse-causes").innerHTML = Object.keys(NTEE_MAJOR)
-    .filter((k) => causeCounts[k])
-    .sort((a, b) => causeCounts[b] - causeCounts[a])
-    .map((k) => `<a href="search.html?cause=${k}" style="--h:${causeHue(k)}"><span class="dot">${k}</span><span class="name">${escapeHTML(NTEE_MAJOR[k])}<span class="n">${causeCounts[k].toLocaleString()} organizations</span></span></a>`)
+  $("#browse-causes").innerHTML = Object.keys(hubs.causes)
+    .sort((a, b) => hubs.causes[b] - hubs.causes[a])
+    .map((k) => `<a href="${causePath(k)}" style="--h:${causeHue(k)}"><span class="dot">${k}</span><span class="name">${escapeHTML(NTEE_MAJOR[k])}<span class="n">${hubs.causes[k].toLocaleString()} organizations</span></span></a>`)
     .join("");
-  $("#browse-cities").innerHTML = Object.entries(cityCounts).sort((a, b) => b[1] - a[1]).slice(0, 30)
-    .map(([city, n]) => `<a href="search.html?city=${encodeURIComponent(city)}">${escapeHTML(city)}<b>${n.toLocaleString()}</b></a>`).join("");
+  $("#browse-cities").innerHTML = hubs.topCities
+    .map(([city, slug, n]) => `<a href="/texas/${slug}">${escapeHTML(city)}<b>${n.toLocaleString()}</b></a>`).join("");
 } catch (err) {
   $("#browse-causes").innerHTML = `<div class="empty"><b>${escapeHTML(err.message)}</b></div>`;
 }

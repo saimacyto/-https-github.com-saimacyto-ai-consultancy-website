@@ -1,7 +1,7 @@
 import { STARS, STAR_ORDER, PLANS, starIcon, starBadge } from "./tiers.js";
 import { CONFIG } from "./config.js";
 import { avatar } from "./codes.js";
-import { badgeSVG } from "../scripts/badge-svg.mjs";
+import { badgeSVG } from "./badge-svg.js";
 
 const $ = (s) => document.querySelector(s);
 const small = `$${(CONFIG.smallOrgRevenue / 1000).toFixed(0)}K`;
