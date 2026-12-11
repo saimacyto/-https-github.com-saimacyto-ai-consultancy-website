@@ -7,7 +7,7 @@
 import { readFile, writeFile, mkdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { badgeSVG, BADGE_LEVELS } from "./badge-svg.mjs";
+import { badgeSVG, BADGE_LEVELS } from "../assets/badge-svg.js";
 
 const DATA = join(dirname(fileURLToPath(import.meta.url)), "..", "data");
 

@@ -16,7 +16,7 @@ IRS Exempt Organizations Business Master File (`eo_tx.csv`). Static site — no 
 ```bash
 cd texas-nonprofit-directory
 node scripts/build-data.mjs          # downloads the latest Texas file from irs.gov (~130k orgs)
-python3 -m http.server 8000          # then open http://localhost:8000
+npx wrangler dev                     # then open http://localhost:8787 (runs the SEO Worker too)
 ```
 
 The repo ships with a 12-record **fictional** sample in `data/` so the site works before the real build;
@@ -33,15 +33,34 @@ a banner appears whenever sample data is loaded. To rebuild the sample: `node sc
 | Deploy command | `npx wrangler deploy` |
 
 `wrangler.jsonc` tells Cloudflare to publish this folder as a static site, and `.assetsignore` keeps scripts and sample data off the website.
+It also runs a small Worker (`worker/index.js`) for the search-engine pages listed under `run_worker_first`; every other request is a static file.
 
-`.github/workflows/nonprofit-directory.yml` also publishes a backup copy to GitHub Pages on every push and once a month.
+`.github/workflows/nonprofit-directory.yml` can still publish a GitHub Pages copy, but the site now uses root-relative links and Worker-rendered pages, so that copy only works at a domain root. Set the repository variable `DEPLOY_GITHUB_PAGES=false` to turn it off.
+
+## Search engine pages (SEO)
+
+Static HTML for 150,000+ profiles would exceed Cloudflare's file limit, so the Worker renders these pages on request from the JSON files below and caches them for a day:
+
+| URL | Page |
+| --- | --- |
+| `/nonprofit/{ein}-{name}` | One profile per organization. A wrong name slug 301s to the right one; `/org.html?ein=` 301s here too. |
+| `/texas`, `/texas/{city}` (`?page=n`) | All cities, and every organization in a city, 200 per page |
+| `/texas/{city}/{cause}` | Cause pages for cities with 150+ organizations |
+| `/cause`, `/cause/{cause}` | NTEE cause groups across Texas |
+| `/guides/texas-nonprofit-statistics`, `/guides/largest-nonprofits-in-texas` | Data guides built from `data/hubs.json` |
+
+Each page has its own title, description, canonical URL, Open Graph tags and schema.org JSON-LD (NGO, BreadcrumbList, ItemList, Article).
+The build writes `sitemap.xml` (an index) and `sitemaps/*.xml`; `robots.txt` points to it. The two how-to guides in `guides/` are plain HTML files.
+URL helpers live in `assets/seo.js` and the profile markup in `assets/profile-view.js`, shared by the browser, the build and the Worker.
 
 ## Data files
 
 | File | Contents |
 | --- | --- |
 | `data/index.json` | Compact search index, one array per org: `[ein, name, city, zip, ntee, subsection, revenue, rulingYear, deductibility, sortName, assets]` |
-| `data/orgs/NN.json` | Full records keyed by EIN, sharded by the EIN's first two digits |
+| `data/orgs/NNN.json` | Full records keyed by EIN, sharded by the EIN's first three digits |
+| `data/places/{city}.json`, `data/places/{city}/p{n}.json`, `c-{L}.json` | City summary, A–Z pages and city × cause lists. Rows are `[ein, name, city, ntee, revenue]` |
+| `data/causes/{L}.json`, `data/hubs.json` | Cause summaries and statewide figures for the home page and guides |
 | `data/meta.json` | Build time, source and record count |
 
 ## Transparency Stars & membership

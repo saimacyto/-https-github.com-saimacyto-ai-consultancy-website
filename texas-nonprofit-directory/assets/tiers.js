@@ -78,7 +78,7 @@ export function starBadge(level, { compact = false } = {}) {
 let verifiedPromise;
 // data/verified.json holds approved profiles keyed by EIN (see README for the schema).
 export function loadVerified() {
-  verifiedPromise ??= fetch("data/verified.json")
+  verifiedPromise ??= fetch("/data/verified.json")
     .then((r) => (r.ok ? r.json() : {}))
     .catch(() => ({}));
   return verifiedPromise;

@@ -1,0 +1,16 @@
+# txnonprofit.com
+User-agent: *
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /login
+Disallow: /login.html
+Disallow: /saved
+Disallow: /saved.html
+Disallow: /search?
+Disallow: /search.html?
+Disallow: /claim?
+Disallow: /claim.html?
+Disallow: /badge?
+Disallow: /badge.html?
+
+Sitemap: https://txnonprofit.com/sitemap.xml

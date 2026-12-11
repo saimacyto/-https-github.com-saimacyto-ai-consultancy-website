@@ -3,6 +3,7 @@ import { F, loadIndex, loadOrg, showSampleNotice } from "./data.js";
 import { PLANS, STARS, STAR_ORDER, priceFor, starIcon, loadVerified } from "./tiers.js";
 import { CONFIG } from "./config.js";
 import { supabase, currentUser, loginURL } from "./auth.js";
+import { orgPath } from "./seo.js";
 
 const root = document.getElementById("claim");
 const params = new URLSearchParams(location.search);
@@ -188,7 +189,7 @@ function renderDone(org, app) {
       <p style="color:var(--ink-2);max-width:520px;margin:0 auto 20px">We've received your request for <b>${escapeHTML(org.name)}</b>. We'll confirm your EIN and contact details and email you at <b>${escapeHTML(app.email)}</b> once your profile is Verified.</p>
       ${app.price && pay ? `<p><a class="btn" href="${escapeHTML(pay)}" target="_blank" rel="noopener">Complete ${PLANS[app.plan].label} payment — $${app.price}/year</a></p>` : ""}
       ${app.price && !pay ? `<p style="color:var(--muted)">We'll send payment details for your ${PLANS[app.plan].label} plan after approval.</p>` : ""}
-      <p style="margin-top:24px"><a href="org.html?ein=${org.ein}">Back to your profile</a></p>
+      <p style="margin-top:24px"><a href="${orgPath(org.ein, org.name)}">Back to your profile</a></p>
     </section>
     <section class="panel" style="margin-top:18px">
       <h2 style="font-size:1.15rem">What's next: earn your Stars</h2>

@@ -1,13 +1,14 @@
 import { escapeHTML, avatar, nteeLabel, formatEIN } from "./codes.js";
 import { savedOrgs, toggleOrg, savedSearches, removeSearch, savedReady, signedIn } from "./saved.js";
 import { supabase, loginURL } from "./auth.js";
+import { orgPath } from "./seo.js";
 
 const STATUS = { pending: "In review", approved: "Approved", rejected: "Not approved" };
 
 function render() {
   const orgs = savedOrgs();
   document.getElementById("saved-orgs").innerHTML = orgs.length
-    ? orgs.map((o) => `<div class="row">${avatar(o.name, o.ntee, "sm")}<div><a class="name" href="org.html?ein=${escapeHTML(o.ein)}">${escapeHTML(o.name)}</a><span>${escapeHTML(o.city)}, TX · ${escapeHTML(nteeLabel(o.ntee))}</span></div>
+    ? orgs.map((o) => `<div class="row">${avatar(o.name, o.ntee, "sm")}<div><a class="name" href="${orgPath(o.ein, o.name)}">${escapeHTML(o.name)}</a><span>${escapeHTML(o.city)}, TX · ${escapeHTML(nteeLabel(o.ntee))}</span></div>
         <button class="btn btn-ghost btn-small" data-unsave="${escapeHTML(o.ein)}">Remove</button></div>`).join("")
     : `<div class="empty"><b>No saved organizations yet.</b>Tap the bookmark on any organization to save it here. <a href="search.html">Start exploring →</a></div>`;
   const searches = savedSearches();
@@ -22,7 +23,7 @@ async function renderClaims() {
   if (!data?.length) return;
   const box = document.getElementById("my-claims");
   box.hidden = false;
-  box.querySelector(".saved-list").innerHTML = data.map((c) => `<div class="row"><div><a class="name" href="org.html?ein=${escapeHTML(c.ein)}">${escapeHTML(c.org_name ?? formatEIN(c.ein))}</a>
+  box.querySelector(".saved-list").innerHTML = data.map((c) => `<div class="row"><div><a class="name" href="${orgPath(c.ein, c.org_name ?? "")}">${escapeHTML(c.org_name ?? formatEIN(c.ein))}</a>
     <span>Requested ${new Date(c.created_at).toLocaleDateString("en-US", { dateStyle: "medium" })}</span></div><span class="chip">${STATUS[c.status] ?? escapeHTML(c.status)}</span></div>`).join("");
 }
 
