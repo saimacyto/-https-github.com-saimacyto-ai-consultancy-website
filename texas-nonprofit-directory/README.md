@@ -33,7 +33,7 @@ a banner appears whenever sample data is loaded. To rebuild the sample: `node sc
 | Deploy command | `npx wrangler deploy` |
 
 `wrangler.jsonc` tells Cloudflare to publish this folder as a static site, and `.assetsignore` keeps scripts and sample data off the website.
-It also runs a small Worker (`worker/index.js`) for the search-engine pages listed under `run_worker_first`; every other request is a static file.
+It also runs a small Worker (`worker/index.js`) that renders the search-engine pages and 301-redirects `www.txnonprofit.com` to `txnonprofit.com`. Other pages pass straight through to the static files, and `/assets/*` and `/data/*` never run the Worker.
 
 `.github/workflows/nonprofit-directory.yml` can still publish a GitHub Pages copy, but the site now uses root-relative links and Worker-rendered pages, so that copy only works at a domain root. Set the repository variable `DEPLOY_GITHUB_PAGES=false` to turn it off.
 

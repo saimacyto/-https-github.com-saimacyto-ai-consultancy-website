@@ -12,10 +12,7 @@
     // The website folder; its .assetsignore keeps scripts and docs from being uploaded.
     "directory": "./texas-nonprofit-directory",
     "binding": "ASSETS",
-    // Only these paths run the SEO Worker (worker/index.js); everything else is a free static file.
-    "run_worker_first": [
-      "/nonprofit/*", "/texas", "/texas/*", "/cause", "/cause/*", "/org.html", "/org",
-      "/guides/texas-nonprofit-statistics", "/guides/largest-nonprofits-in-texas"
-    ]
+    // Pages run the Worker first (SEO routes and the www redirect); /assets and /data stay free static files.
+    "run_worker_first": ["/*", "!/assets/*", "!/data/*"]
   }
 }

@@ -1,5 +1,5 @@
 // SEO Worker for txnonprofit.com.
-// Renders crawlable HTML for the routes listed in wrangler.jsonc "run_worker_first":
+// Redirects www.txnonprofit.com to txnonprofit.com, and renders crawlable HTML for these routes (isSeoPath):
 //   /nonprofit/{ein}-{slug}         one page per organization
 //   /texas, /texas/{city}[?page=n]  city hubs
 //   /texas/{city}/{cause}           city x cause hubs
@@ -7,7 +7,7 @@
 //   /guides/texas-nonprofit-statistics, /guides/largest-nonprofits-in-texas
 //   /org.html?ein=X, /org?ein=X     301 to the profile URL
 // Data comes from the static JSON files built by scripts/build-data.mjs, read through the ASSETS binding.
-// Everything else is served as a static file without running this Worker.
+// Every other page is handed to the static assets; /assets/* and /data/* never run this Worker.
 
 import { formatEIN, escapeHTML, nteeLabel, compactMoney, money, avatar, NTEE_MAJOR, SUBSECTION } from "../assets/codes.js";
 import { profileHTML, autoDescription } from "../assets/profile-view.js";
@@ -23,6 +23,14 @@ const TTL = 86400;
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // One address per page for search engines: www.txnonprofit.com/x -> txnonprofit.com/x.
+    if (url.hostname.startsWith("www.")) {
+      url.hostname = url.hostname.slice(4);
+      url.protocol = "https:";
+      return Response.redirect(url.toString(), 301);
+    }
+    // Everything except the SEO routes is a static file (keeps html_handling, e.g. /about.html -> /about).
+    if (!isSeoPath(url.pathname)) return env.ASSETS.fetch(request);
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
 
     const cache = caches.default;
@@ -44,6 +52,14 @@ export default {
 };
 
 // ---------- routing ----------
+
+const SEO_EXACT = new Set(["/texas", "/cause", "/org.html", "/org",
+  "/guides/texas-nonprofit-statistics", "/guides/largest-nonprofits-in-texas"]);
+
+function isSeoPath(pathname) {
+  const p = pathname.replace(/\/+$/, "") || "/";
+  return SEO_EXACT.has(p) || /^\/(nonprofit|texas|cause)\/./.test(p);
+}
 
 async function route(url, env) {
   const path = url.pathname.replace(/\/+$/, "") || "/";
