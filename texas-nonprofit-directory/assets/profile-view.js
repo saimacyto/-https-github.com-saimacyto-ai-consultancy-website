@@ -143,7 +143,31 @@ function mainSections(o, v) {
     ${o.source ? `<p style="color:var(--muted);font-size:.85rem;margin:16px 0 0">Listed from the organization's ${escapeHTML(o.source)}; the IRS has not yet added it to its master file of exempt organizations.
       ${safeURL(o.sourceUrl) ? `<a href="${escapeHTML(o.sourceUrl)}" target="_blank" rel="noopener">View the IRS letter ↗</a>` : ""}</p>` : ""}
   </section>`);
+  const faq = profileFAQ(o);
+  out.push(`<section class="panel faq" id="faq"><h2>Questions about ${escapeHTML(o.name)}</h2>${faq.map((f) =>
+    `<details><summary>${escapeHTML(f.q)}</summary><p>${escapeHTML(f.a)}</p></details>`).join("")}</section>`);
   return out.join("");
+}
+
+// Plain-language answers to the questions people search for about an organization.
+// Built only from IRS fields; also emitted as FAQPage structured data by the SEO Worker.
+export function profileFAQ(o) {
+  const ein = formatEIN(o.ein);
+  const since = o.ruling && o.ruling !== "000000" ? o.ruling.slice(0, 4) : "";
+  const code = decode(SUBSECTION, o.subsection).split(" ")[0];
+  const place = [o.street, `${o.city}, Texas ${o.zip}`.trim()].filter(Boolean).join(", ");
+  const items = [
+    { q: `What is the EIN of ${o.name}?`, a: `The EIN (Employer Identification Number) of ${o.name} is ${ein}. Donors, grantmakers and banks use it to identify the organization in IRS records.` },
+    o.subsection === "03"
+      ? { q: `Is ${o.name} a 501(c)(3) nonprofit?`, a: `Yes. ${o.name} is recognized by the IRS as a 501(c)(3) tax-exempt organization${since ? ` and has held that status since ${since}` : ""}.` }
+      : { q: `Is ${o.name} a 501(c)(3) nonprofit?`, a: `No. ${o.name} is tax-exempt under ${code} of the Internal Revenue Code${since ? ` (recognized since ${since})` : ""}, not 501(c)(3).` },
+    o.deductibility === "1"
+      ? { q: `Are donations to ${o.name} tax-deductible?`, a: `Yes. According to IRS records, contributions to ${o.name} are tax-deductible for donors who itemize, within IRS limits. Keep a written receipt for gifts of $250 or more.` }
+      : { q: `Are donations to ${o.name} tax-deductible?`, a: `IRS records do not list contributions to ${o.name} as tax-deductible. Check with the organization or a tax adviser before claiming a deduction.` },
+    { q: `Where is ${o.name} located?`, a: `${o.name} is based in ${place}, according to its IRS registration.` },
+  ];
+  if (o.revenue) items.push({ q: `How much revenue does ${o.name} have?`, a: `${o.name} reported ${money(o.revenue)} in revenue${o.assets ? ` and ${money(o.assets)} in total assets` : ""} on its most recent IRS filing${o.taxPeriod ? ` (tax period ending ${yyyymm(o.taxPeriod)})` : ""}.` });
+  return items;
 }
 
 const BOOKMARK = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';

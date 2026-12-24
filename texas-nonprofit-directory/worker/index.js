@@ -10,7 +10,7 @@
 // Every other page is handed to the static assets; /assets/* and /data/* never run this Worker.
 
 import { formatEIN, escapeHTML, nteeLabel, compactMoney, money, avatar, NTEE_MAJOR, SUBSECTION } from "../assets/codes.js";
-import { profileHTML, autoDescription } from "../assets/profile-view.js";
+import { profileHTML, autoDescription, profileFAQ } from "../assets/profile-view.js";
 import {
   SITE_ORIGIN, slugify, orgPath, cityPath, causePath, cityCausePath, CAUSE_SLUGS, CAUSE_BY_SLUG,
   causeLetter, R, CITY_PAGE_SIZE,
@@ -74,7 +74,7 @@ async function route(url, env) {
   if ((m = path.match(/^\/nonprofit\/(\d{9})(?:-([a-z0-9-]*))?$/))) return profile(url, data, m[1], m[2] ?? "");
   if (path === "/texas") return allCities(data);
   if ((m = path.match(/^\/texas\/([a-z0-9-]+)$/))) return cityHub(url, data, m[1]);
-  if ((m = path.match(/^\/texas\/([a-z0-9-]+)\/([a-z0-9-]+)$/))) return cityCauseHub(data, m[1], m[2]);
+  if ((m = path.match(/^\/texas\/([a-z0-9-]+)\/([a-z0-9-]+)$/))) return cityCauseHub(url, data, m[1], m[2]);
   if (path === "/cause") return allCauses(data);
   if ((m = path.match(/^\/cause\/([a-z0-9-]+)$/))) return causeHub(data, m[1]);
   if (path === "/guides/texas-nonprofit-statistics") return statsGuide(data);
@@ -114,7 +114,7 @@ async function profile(url, data, ein, slug) {
 
   return html(page({
     title, description, canonical: canonicalPath, ogType: "profile",
-    jsonld: [ngo, breadcrumbs([["Texas", "/texas"], [org.city, cityPath(org.city)], [org.name, canonicalPath]])],
+    jsonld: [ngo, faqPage(profileFAQ(org)), breadcrumbs([["Texas", "/texas"], [org.city, cityPath(org.city)], [org.name, canonicalPath]])],
     body: `<main id="profile" style="padding:0">${profileHTML(org, v, { similarRows })}</main>`,
     scripts: ["/assets/profile.js"],
   }));
@@ -143,7 +143,10 @@ async function allCities(data) {
 
 async function cityHub(url, data, slug) {
   const place = await data(`/data/places/${slug}.json`);
-  if (!place) return notFound("We couldn't find that Texas city.");
+  if (!place) {
+    const to = (await data("/data/places/_aliases.json"))?.[slug];
+    return to ? redirect(url, `/texas/${to}`) : notFound("We couldn't find that Texas city.");
+  }
   const n = Math.max(1, Number.parseInt(url.searchParams.get("page") ?? "1", 10) || 1);
   if (n > place.pages) return notFound("That page of results doesn't exist.");
   if (url.searchParams.has("page") && (n === 1 || url.search !== `?page=${n}`)) return redirect(url, n === 1 ? `/texas/${slug}` : `/texas/${slug}?page=${n}`);
@@ -176,9 +179,13 @@ async function cityHub(url, data, slug) {
   }));
 }
 
-async function cityCauseHub(data, citySlug, causeSlug) {
+async function cityCauseHub(url, data, citySlug, causeSlug) {
   const letter = CAUSE_BY_SLUG[causeSlug];
   const place = letter ? await data(`/data/places/${citySlug}.json`) : null;
+  if (!place && letter) {
+    const to = (await data("/data/places/_aliases.json"))?.[citySlug];
+    if (to) return redirect(url, `/texas/${to}/${causeSlug}`);
+  }
   if (!place || !place.cityCauses?.includes(letter)) return notFound("We couldn't find that city and cause.");
   const rows = (await data(`/data/places/${citySlug}/c-${letter}.json`)) ?? [];
   const city = place.name;
@@ -355,6 +362,10 @@ function hero(h1, lede, crumbs) {
     <h1>${esc(h1)}</h1><p>${lede}</p></div></section>`;
 }
 
+const faqPage = (items) => ({
+  "@context": "https://schema.org", "@type": "FAQPage",
+  mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+});
 const breadcrumbs = (items) => ({
   "@context": "https://schema.org", "@type": "BreadcrumbList",
   itemListElement: [["Home", "/"], ...items].map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE_ORIGIN}${path}` })),
