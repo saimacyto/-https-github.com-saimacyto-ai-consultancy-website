@@ -63,6 +63,25 @@ const titleCase = (s) =>
     .replace(/\b(Inc|Llc|Usa|Ymca|Ywca|Pta|Ptsa|Pto|Vfw|Ii|Iii|Iv)\b/gi, (m) =>
       ({ inc: "Inc", llc: "LLC" })[m.toLowerCase()] ?? m.toUpperCase());
 
+// IRS city names are abbreviated and sometimes misspelled ("CORP CHRISTI", "FT WORTH", "MC KINNEY"),
+// which would split one city across several hub pages. Normalize them to the real place name.
+const CITY_FIX = {
+  "corp christi": "Corpus Christi", "corpus christ": "Corpus Christi", "corpus cristi": "Corpus Christi",
+  "corpus chrsti": "Corpus Christi", "ft forth": "Fort Worth", "ft sm houston": "Fort Sam Houston",
+  "mt belvieu": "Mont Belvieu", "mont belvue": "Mont Belvieu", "providnce vlg": "Providence Village",
+};
+const cityAliases = {}; // old hub slug -> normalized hub slug, so old URLs can redirect
+const cityName = (raw) => {
+  const plain = titleCase(raw.trim().replace(/\s+/g, " "));
+  const s = CITY_FIX[plain.toLowerCase()] ?? plain
+    .replace(/^Ft\.? /, "Fort ").replace(/^Mt\.? /, "Mount ")
+    .replace(/\bSpgs\b/g, "Springs").replace(/\bHts\b/g, "Heights").replace(/\bVlg\b/g, "Village").replace(/\bVly\b/g, "Valley").replace(/\bLk\b/g, "Lake")
+    .replace(/\bMc ?([a-z])/gi, (m, c) => `Mc${c.toUpperCase()}`);
+  const from = slugify(plain), to = slugify(s);
+  if (from && to && from !== to) cityAliases[from] = to;
+  return s;
+};
+
 const num = (v) => {
   const n = Number(String(v ?? "").trim());
   return Number.isFinite(n) ? n : 0;
@@ -100,7 +119,7 @@ for (const r of records) {
     name: titleCase(get(r, "NAME")),
     careOf: get(r, "ICO") ? titleCase(get(r, "ICO").replace(/^%\s*/, "")) : "",
     street: titleCase(get(r, "STREET")),
-    city: titleCase(get(r, "CITY")),
+    city: cityName(get(r, "CITY")),
     state: "TX",
     zip: get(r, "ZIP"),
     group: get(r, "GROUP"),
@@ -212,6 +231,9 @@ for (const [slug, c] of cities) {
 }
 placeList.sort((a, b) => a[0].localeCompare(b[0]));
 await writeFile(join(OUT, "places", "_all.json"), JSON.stringify(placeList));
+// Old city URLs redirect when IRS spellings are normalized; keep only aliases that point at a real hub.
+await writeFile(join(OUT, "places", "_aliases.json"), JSON.stringify(
+  Object.fromEntries(Object.entries(cityAliases).filter(([from, to]) => !cities.has(from) && cities.has(to)))));
 
 for (const [l, rows] of Object.entries(causeRows)) {
   const inCity = {};
@@ -252,7 +274,7 @@ const SITE_ROOT = ROOT;
 await rm(join(SITE_ROOT, "sitemaps"), { recursive: true, force: true });
 await mkdir(join(SITE_ROOT, "sitemaps"), { recursive: true });
 const staticPages = ["/", "/about", "/membership", "/texas", "/cause",
-  "/guides/how-to-check-a-texas-charity", "/guides/how-to-start-a-nonprofit-in-texas",
+  "/guides/how-to-check-a-texas-charity", "/guides/how-to-start-a-nonprofit-in-texas", "/guides/how-to-find-a-nonprofit-ein",
   "/guides/texas-nonprofit-statistics", "/guides/largest-nonprofits-in-texas"];
 const sitemapFiles = ["pages.xml"];
 await writeFile(join(SITE_ROOT, "sitemaps", "pages.xml"), urlset([...staticPages, ...hubURLs]));

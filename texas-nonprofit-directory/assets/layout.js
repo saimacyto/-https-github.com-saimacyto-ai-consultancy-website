@@ -75,6 +75,7 @@ document.getElementById("site-footer").innerHTML = `
       <h4>Data</h4>
       <a href="/about">About the data</a>
       <a href="/guides/how-to-check-a-texas-charity">Check a Texas charity</a>
+      <a href="/guides/how-to-find-a-nonprofit-ein">Find a nonprofit's EIN</a>
       <a href="/guides/how-to-start-a-nonprofit-in-texas">Start a Texas nonprofit</a>
       <a href="/guides/texas-nonprofit-statistics">Texas nonprofit statistics</a>
       <a href="/guides/largest-nonprofits-in-texas">Largest Texas nonprofits</a>
