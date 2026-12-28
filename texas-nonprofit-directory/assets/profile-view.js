@@ -72,6 +72,7 @@ function linksCard(o, dashEIN) {
       <a href="https://projects.propublica.org/nonprofits/organizations/${o.ein}" target="_blank" rel="noopener"><span>ProPublica Nonprofit Explorer<small>Form 990 filings and pay</small></span>↗</a>
       <a href="https://www.guidestar.org/profile/${dashEIN}" target="_blank" rel="noopener"><span>Candid profile<small>National nonprofit database</small></span>↗</a>
       <a href="https://apps.irs.gov/app/eos/" target="_blank" rel="noopener"><span>IRS exempt organization search<small>Search EIN ${dashEIN}</small></span>↗</a>
+      <a href="https://www.irs.gov/taxtopics/tc506" target="_blank" rel="noopener"><span>IRS charitable contribution rules<small>Deduction limits and gift records</small></span>↗</a>
       <a href="https://comptroller.texas.gov/taxes/franchise/account-status/search" target="_blank" rel="noopener"><span>Texas Comptroller<small>State franchise tax standing</small></span>↗</a>
     </div>
   </section>`;
@@ -162,8 +163,8 @@ export function profileFAQ(o) {
       ? { q: `Is ${o.name} a 501(c)(3) nonprofit?`, a: `Yes. ${o.name} is recognized by the IRS as a 501(c)(3) tax-exempt organization${since ? ` and has held that status since ${since}` : ""}.` }
       : { q: `Is ${o.name} a 501(c)(3) nonprofit?`, a: `No. ${o.name} is tax-exempt under ${code} of the Internal Revenue Code${since ? ` (recognized since ${since})` : ""}, not 501(c)(3).` },
     o.deductibility === "1"
-      ? { q: `Are donations to ${o.name} tax-deductible?`, a: `Yes. According to IRS records, contributions to ${o.name} are tax-deductible for donors who itemize, within IRS limits. Keep a written receipt for gifts of $250 or more.` }
-      : { q: `Are donations to ${o.name} tax-deductible?`, a: `IRS records do not list contributions to ${o.name} as tax-deductible. Check with the organization or a tax adviser before claiming a deduction.` },
+      ? { q: `Are donations to ${o.name} tax-deductible?`, a: `IRS directory data indicates that ${o.name} can receive tax-deductible contributions. Your deduction depends on IRS rules and your circumstances. Beginning with tax year 2026, eligible taxpayers who do not itemize can deduct qualifying cash gifts to certain organizations, up to $1,000 in total ($2,000 on a joint return). Confirm current eligibility through the IRS Tax Exempt Organization Search. Obtain a timely written acknowledgment for each gift of $250 or more.` }
+      : { q: `Are donations to ${o.name} tax-deductible?`, a: `This directory record does not confirm that gifts to ${o.name} are tax-deductible. Check the organization's current eligibility through the IRS Tax Exempt Organization Search or ask the organization for documentation before claiming a deduction.` },
     { q: `Where is ${o.name} located?`, a: `${o.name} is based in ${place}, according to its IRS registration.` },
   ];
   if (o.revenue) items.push({ q: `How much revenue does ${o.name} have?`, a: `${o.name} reported ${money(o.revenue)} in revenue${o.assets ? ` and ${money(o.assets)} in total assets` : ""} on its most recent IRS filing${o.taxPeriod ? ` (tax period ending ${yyyymm(o.taxPeriod)})` : ""}.` });
